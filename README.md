@@ -2,10 +2,11 @@
 
 [![CI](https://github.com/Kosinkadink/dinkster-training/actions/workflows/ci.yml/badge.svg)](https://github.com/Kosinkadink/dinkster-training/actions/workflows/ci.yml)
 
-**Status: in progress.** This repository is under active development. Its
-packages are versioned `0.0.1`; interfaces and training behavior may change
-without a compatibility release. The workspace packages are not published as
-stable package-index releases.
+Use this development workspace to test training workflows or train an SD1.5
+LoRA adapter. For the editor and released Python inference stack, follow
+[Dinkster](https://github.com/Kosinkadink/Dinkster). Its default installation
+does not include these training packs. The workspace packages are versioned
+`0.0.1` and are not stable package-index releases.
 
 This workspace provides Dinkster's first-party training node schemas, durable
 training worker, and LoRA training integration with `dinkster_inference`. Dinkster
@@ -13,9 +14,9 @@ supplies the graph, protocol, server, and worker foundations; this repository
 pins immutable public Dinkster and `dinkster_inference` revisions in `uv.lock` and
 adds the training-specific packages on top. It contains:
 
-- `dinkster-nodes-training`: graph-facing training nodes and service contract.
-- `dinkster-training-worker`: isolated fake and torch backend selection.
-- `dinkster-training-torch`: SD1.5 model training through `dinkster_inference`,
+- [Training nodes](packages/dinkster-nodes-training/README.md): graph inputs and session handles.
+- [Training worker](packages/dinkster-training-worker/README.md): isolated fake and torch backends.
+- [Torch backend](packages/dinkster-training-torch/README.md): SD1.5 training through `dinkster_inference`,
   datasets, checkpoints, and LoRA export.
 - `benchmarks/training-comparison`: retained SD1.5 and SDXL trainer comparisons,
   reports, and collection tools.
@@ -29,11 +30,12 @@ for the deterministic fake-backend example:
 ```sh
 git clone https://github.com/Kosinkadink/dinkster-training.git
 cd dinkster-training
-uv sync --locked --all-packages
-uv run pytest -q \
+uv sync --locked --all-packages --all-extras
+uv run --locked --all-packages --all-extras pytest -q \
   tests/test_training_worker.py::test_fold_and_while_loops_commit_across_process_boundary
 ```
 
+The sync installs PyTorch for the real backend, which can be a large download.
 The test runs a torch-free trainer in an isolated worker process and verifies
 durable fold and while-loop commits in a temporary SQLite journal. It does not
 download model weights or perform model training. After the environment is
@@ -49,8 +51,8 @@ varies by machine.
 | `packages/dinkster-training-worker` with `sd15-lora` | Supported | Requires an explicit checkpoint root, user-supplied model and dataset paths, and the torch runtime package. |
 | SD1.5 LoRA | Supported | Loads, encodes, trains, and exports through `dinkster_inference`; real training requires user-supplied model assets and suitable hardware. |
 
-`packages/dinkster-training-torch/README.md` documents the SD1.5 backend's
-configuration, data contract, and artifact requirements.
+See the [SD1.5 example](packages/dinkster-training-torch/README.md) for
+configuration, data format and a single-step GPU check.
 The repository does not distribute model weights, datasets, checkpoints, or
 generated LoRA files.
 
