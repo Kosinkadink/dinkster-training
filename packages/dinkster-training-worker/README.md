@@ -5,15 +5,9 @@ It retains the durable session handle, claim/fence/commit ledger, recovery
 checkpoints, cancellation pauses, replay, and completion behavior.
 
 This development worker is separate from [Dinkster's released inference
-stack](https://github.com/Kosinkadink/Dinkster). After the [workspace setup](../../README.md#install-and-run-the-cpu-example)
-with Git, uv and Python 3.12+, run this from the repository root:
-
-```sh
-uv run --locked --all-packages --all-extras pytest -q tests/test_training_worker.py::test_killed_worker_restarts_from_recovery_checkpoint
-```
-
-The test uses the fake backend and a temporary journal. It should recover
-without a GPU or checkpoint file.
+stack](https://github.com/Kosinkadink/Dinkster). Start with the
+[CUDA training example](../../README.md#train-an-sd15-lora-on-cuda), then
+configure the worker with `sd15-lora` and the same GPU as the training config.
 
 ## Configure the worker process
 

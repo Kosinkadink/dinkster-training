@@ -21,33 +21,32 @@ adds the training-specific packages on top. It contains:
 - `benchmarks/training-comparison`: retained SD1.5 and SDXL trainer comparisons,
   reports, and collection tools.
 
-## Install and run the CPU example
+## Train an SD1.5 LoRA on CUDA
 
-Install [uv](https://docs.astral.sh/uv/), Git, and Python 3.12 or newer. From a
-public clone, no repository credentials, model files, or accelerator are needed
-for the deterministic fake-backend example:
+On Linux, use an NVIDIA GPU with a CUDA 13.0-compatible driver, Python 3.12,
+Git and [uv](https://docs.astral.sh/uv/). The workspace lock installs CUDA
+PyTorch. Replace the checkpoint path with your own SD1.5 weights.
 
 ```sh
 git clone https://github.com/Kosinkadink/dinkster-training.git
 cd dinkster-training
 uv sync --locked --all-packages --all-extras
-uv run --locked --all-packages --all-extras pytest -q \
-  tests/test_training_worker.py::test_fold_and_while_loops_commit_across_process_boundary
+uv run --locked --all-packages --all-extras python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__, torch.cuda.get_device_name())"
+export DINKSTER_SD15_CHECKPOINT=/path/to/v1-5-pruned-emaonly.safetensors
+uv run --locked --all-packages --all-extras pytest -q packages/dinkster-training-torch/tests/test_sd15_gpu.py
 ```
 
-The sync installs PyTorch for the real backend, which can be a large download.
-The test runs a torch-free trainer in an isolated worker process and verifies
-durable fold and while-loop commits in a temporary SQLite journal. It does not
-download model weights or perform model training. After the environment is
-synced, it should finish in about 15 seconds on a recent desktop CPU; timing
-varies by machine.
+Look for `1 passed`. Two fresh processes each train one step on a temporary
+image and caption, then the test compares the exported adapters byte for byte.
+`1 skipped` means the checkpoint variable was missing. For your own dataset
+and persistent exports, follow the [worker configuration](packages/dinkster-training-torch/README.md#configuration).
 
 ## Packages and support status
 
 | Path or backend | Status | Requirements and limitations |
 | --- | --- | --- |
 | `packages/dinkster-nodes-training` | Implemented | Training node schemas and the service boundary; no torch dependency. |
-| `packages/dinkster-training-worker` with `fake` | Supported for CPU development and CI | Deterministic protocol exerciser only; it does not train a model. |
+| `packages/dinkster-training-worker` with `fake` | Protocol tests only | Does not train a model. |
 | `packages/dinkster-training-worker` with `sd15-lora` | Supported | Requires an explicit checkpoint root, user-supplied model and dataset paths, and the torch runtime package. |
 | SD1.5 LoRA | Supported | Loads, encodes, trains, and exports through `dinkster_inference`; real training requires user-supplied model assets and suitable hardware. |
 
