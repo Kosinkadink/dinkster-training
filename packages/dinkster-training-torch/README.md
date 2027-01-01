@@ -14,7 +14,7 @@ worker switched into a training mode.
 
 This development backend is separate from [Dinkster's released Python
 inference path](https://github.com/Kosinkadink/Dinkster). Follow the
-[workspace setup](../../README.md#install-and-run-the-cpu-example) with
+[CUDA workspace setup](../../README.md#train-an-sd15-lora-on-cuda) with
 Python 3.12+, uv and Git. For a physical check, use a CUDA-capable PyTorch
 installation and your own SD1.5 checkpoint. From the repository root:
 
