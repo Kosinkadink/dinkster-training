@@ -10,6 +10,23 @@ worker holds governor reservations for every invocation that loads a model,
 then unloads all fork model residency before returning. It is not an inference
 worker switched into a training mode.
 
+## Check one training step
+
+This development backend is separate from [Dinkster's released Python
+inference path](https://github.com/Kosinkadink/Dinkster). Follow the
+[workspace setup](../../README.md#install-and-run-the-cpu-example) with
+Python 3.12+, uv and Git. For a physical check, use a CUDA-capable PyTorch
+installation and your own SD1.5 checkpoint. From the repository root:
+
+```sh
+export DINKSTER_SD15_CHECKPOINT=/path/to/v1-5-pruned-emaonly.safetensors
+uv run --locked --all-packages --all-extras pytest -q packages/dinkster-training-torch/tests/test_sd15_gpu.py
+```
+
+The test creates a temporary image and caption, trains one step in each of
+two fresh processes and compares the exported adapter bytes. Without the
+variable it skips. This test variable does not configure the worker.
+
 ## Configuration
 
 Select the backend and process device:
@@ -25,7 +42,8 @@ DINKSTER_TRAINING_DEVICE=cuda:0
 the default 8 GiB reservations. A training config's `device` must match the
 worker device.
 
-The node config is JSON:
+The node config is JSON. Replace the paths and the digest placeholder with
+`sha256:` followed by the 64 lowercase hex digits of the checkpoint's SHA-256:
 
 ```json
 {
