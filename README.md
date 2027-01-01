@@ -5,8 +5,8 @@
 Use this development workspace to test training workflows or train an SD1.5
 LoRA adapter. For the editor and released Python inference stack, follow
 [Dinkster](https://github.com/Kosinkadink/Dinkster). Its default installation
-does not include these training packs. The workspace packages are versioned
-`0.0.1` and are not stable package-index releases.
+does not include these training packs. Use the workspace lock for this
+example rather than substituting dependencies from a managed installation.
 
 This workspace provides Dinkster's first-party training node schemas, durable
 training worker, and LoRA training integration with `dinkster_inference`. Dinkster
@@ -66,6 +66,13 @@ then advances its pinned training revision when that pack version is ready.
 Neither repository depends on an uncommitted checkout of the other.
 
 ## Development
+
+Open [issues](https://github.com/Kosinkadink/dinkster-training/issues) and pull
+requests here. Training uses [Dinkster's model library](https://github.com/Kosinkadink/dinkster-inference)
+for checkpoint loading, VAE and CLIP encoding, the UNet forward pass, LoRA
+attachment and key mapping. Keep changes to that shared implementation in
+the model library. Much of the original model code comes from comfyanonymous
+and the other authors of [ComfyUI](https://github.com/Comfy-Org/ComfyUI).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete local checks and pull
 request requirements. Public CI runs only on GitHub-hosted Linux workers and
